@@ -40,7 +40,8 @@
                                       {:type :s-exp.legba.request/missing-query-parameter
                                        :errors [{:pointer (-> query-schema meta :json-pointer)
                                                  :detail "required query parameter missing"}]
-                                       :schema query-schema})))]]
+                                       :schema query-schema})))]
+            :when (not= :s-exp.legba.request/missing param-val)]
       (when-let [errors (schema/validate schema
                                          (get query-schema "schema")
                                          (pr-str (or param-val ""))
@@ -63,7 +64,8 @@
                                       {:type :s-exp.legba.request/missing-cookie-parameter
                                        :errors [{:pointer (-> cookie-schema meta :json-pointer)
                                                  :detail "required cookie parameter missing"}]
-                                       :schema cookie-schema})))]]
+                                       :schema cookie-schema})))]
+            :when (not= :s-exp.legba.request/missing param-val)]
       (when-let [errors (schema/validate schema
                                          (get cookie-schema "schema")
                                          (pr-str (or param-val ""))
@@ -79,7 +81,8 @@
   [request schema sub-schema {:as opts :keys [path-params-key]}]
   (when-let [m-path-params (path-params-schema sub-schema)]
     (doseq [[schema-key param-schema] m-path-params
-            :let [param-val (get-in request [path-params-key schema-key])]]
+            :let [param-val (get-in request [path-params-key schema-key])]
+            :when (not= :s-exp.legba.request/missing param-val)]
       (when-let [errors (schema/validate schema
                                          (get param-schema "schema")
                                          (pr-str param-val)

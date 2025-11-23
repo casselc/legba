@@ -27,7 +27,8 @@
                  :name "foo"
                  :value 1.0}}
          list-items-response
-         {:body
+         {:status 200
+          :body
           [{:id item-id
             :name "foo"
             :value 1.0}]}

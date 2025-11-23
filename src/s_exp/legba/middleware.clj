@@ -12,12 +12,16 @@
   options:, such as including the validation schema with each
   request (`include-schema`)."
   [handler schema method path {:as opts :keys [include-schema]}]
-  (let [sub-schema (get-in schema [:openapi-schema "paths" path (name method)])]
+  (let [sub-schema (get-in schema [:openapi-schema "paths" path (name method)])
+        method-params (get sub-schema "parameters")
+        method-param-names (set (mapv #(get % "name") method-params))
+        path-params (filterv #(not (method-param-names (get % "name"))) (get-in schema [:openapi-schema "paths" path "parameters"] []))
+        sub-schema' (assoc sub-schema "parameters" (into [] cat [method-params path-params]))]
     (-> (fn [request]
           (let [request (request/validate
                          request
                          schema
-                         sub-schema
+                         sub-schema'
                          opts)
                 request (cond-> request
                           include-schema
