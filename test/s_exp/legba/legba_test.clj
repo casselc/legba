@@ -283,3 +283,17 @@
 
 (deftest path-properties-test
   (is (fn? (make-handler {:schema-path "classpath://schema/oas/3.1/store-with-path-properties.yaml"}))))
+
+(deftest common-parameter-test
+  (let [h (make-handler {:schema-path "classpath://schema/oas/3.1/store-with-path-properties.yaml"})]
+    (is (= 200 (:status (h {:request-method :get
+                            :uri "/items"}))))
+    (is (= 201 (:status (h {:request-method :post
+                            :headers {"content-type" "application/json"}
+                            :uri "/items"
+                            :query-params {"common" true}
+                            :body (input-stream "{\"name\": \"asdf\", \"value\":1}")}))))
+    (is (= 400 (:status (h {:request-method :post
+                            :headers {"content-type" "application/json"}
+                            :uri "/items"
+                            :body (input-stream "{\"name\": \"asdf\", \"value\":1}")}))))))
